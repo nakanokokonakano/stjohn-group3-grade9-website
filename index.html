@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-page="home">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inflation is Inevitable</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/jpg" href="favicon.jpg">
+
+<style>
+:root {
+  --black: #020617;
+  --light: #35d0ff;
+  --blue: #0a5cff;
+  --deep: #0112F9;
+  --neon: #00e5ff;
+  --overlay-o: 0.7;
+  --panel: rgba(2, 10, 60, 0.9);
+  --display: "Aktiv Grotesk", "Archivo", "Arial Narrow", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  background: linear-gradient(to bottom,
+    #25F8ED 0%, #0a78ff 22%, #0a78ff 48%, #0a45f0 72%, #0112F9 100%) var(--deep);
+}
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #fff;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body.is-loading { overflow: hidden; }
+
+/* Home page = one screen, nothing to scroll */
+html[data-page="home"],
+html[data-page="home"] body {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* ----- Background overlay videos (only one visible at a time) ----- */
+.bg-overlay {
+  position: fixed; inset: 0; z-index: -1;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  mix-blend-mode: screen;
+}
+.bg-overlay.on { opacity: var(--overlay-o); }
+.bg-veil {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to right, rgba(2, 6, 23, 0) 0%, rgba(2, 6, 23, 0.12) 55%, rgba(2, 6, 23, 0.28) 100%);
+}
+
+/* ----- Pages ----- */
+.page { display: none; position: relative; z-index: 1; }
+.page.active { display: block; }
+
+/* ----- Hero ----- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 30px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 4vh 56px 4vh 50px;
+}
+#home .hero {
+  height: 100vh;
+  height: 100svh;
+  padding-bottom: 9vh;
+}
+.tag {
+  display: inline-block;
+  background: var(--black);
+  color: var(--light);
+  letter-spacing: 4px;
+  font-weight: 700;
+  padding: 2px 16px;
+  border-left: 5px solid var(--light);
+  margin-bottom: 22px;
+}
+.subtitle {
+  max-width: 540px;
+  margin-top: 34px;
+  background: var(--black);
+  color: var(--neon);
+  font-size: 1.2rem;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-left: 5px solid var(--light);
+}
+
+/* ----- Title: each line is a black box (static, no animation) ----- */
+.hero h1 {
+  font-family: var(--display);
+  font-stretch: 90%;
+  font-weight: 800;
+  font-size: clamp(2.2rem, min(6vw, 13vh), 6.6rem);
+  line-height: 1.02;
+  color: #fff;
+}
+.hero h1 span {
+  display: table;
+  padding: 0.16em 0.5em 0.2em 0.45em;
+  background: var(--black);
+  border: 5px solid var(--light);
+  box-shadow: 8px 8px 0 var(--deep);
+}
+.hero h1 span + span { margin-top: 0.12em; }
+.hero h1 span:nth-child(even) { margin-left: 1.1em; }
+
+.hero h1.long { font-size: clamp(1.5rem, min(3.4vw, 7.5vh), 4rem); }
+.hero h1.long span { padding: 0.12em 0.45em 0.16em 0.4em; border-width: 4px; box-shadow: 6px 6px 0 var(--deep); }
+.hero h1.long span:nth-child(even) { margin-left: 0.8em; }
+
+/* ----- Menu: big slanted text, simple hover ----- */
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.menu a {
+  --r: 0deg;
+  --x: 0px;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin-top: -6px;
+  padding: 6px 34px 6px 50px;
+  font-family: var(--display);
+  font-stretch: 90%;
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: -0.10em;
+  word-spacing: 0.10em;
+  font-size: clamp(2rem, min(4.8vw, 9.4vh), 5rem);
+  line-height: 1.05;
+  text-decoration: none;
+  color: #f2fbff;
+  transform: translateX(var(--x)) rotate(var(--r));
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.menu a:first-child { margin-top: 0; }
+.menu a:nth-child(1) { --r: -8deg; --x: 0px; }
+.menu a:nth-child(2) { --r: 4deg;  --x: -40px; }
+.menu a:nth-child(3) { --r: -7deg; --x: -14px; }
+.menu a:nth-child(4) { --r: 5deg;  --x: -52px; }
+
+/* white triangle + red shadow behind the text on hover */
+.menu a::before, .menu a::after {
+  content: "";
+  position: absolute;
+  left: 7%;
+  top: -14%;
+  width: 86%;
+  height: 128%;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.menu a::before { z-index: -1; background: #fff; }
+.menu a::after  { z-index: -2; background: #ff0000; translate: 8px 8px; }
+
+.menu a:hover, .menu a:focus {
+  color: #000;
+  transform: translateX(calc(var(--x) - 12px)) rotate(var(--r));
+  outline: none;
+}
+.menu a:hover::before, .menu a:focus::before,
+.menu a:hover::after,  .menu a:focus::after { opacity: 1; }
+
+/* ----- Sections ----- */
+section { padding: 70px 40px; max-width: 1000px; margin: 0 auto; }
+h2 {
+  display: inline-block;
+  background: var(--black);
+  color: #fff;
+  font-size: 1.5rem;
+  letter-spacing: 3px;
+  padding: 6px 22px;
+  margin-bottom: 25px;
+  border: 3px solid #fff;
+}
+.panel { background: var(--panel); padding: 30px; border-left: 4px solid var(--light); margin-bottom: 20px; }
+
+/* ----- Essay box ----- */
+.essay-box { padding: 40px 44px; }
+.essay-box p { margin-bottom: 1.1em; text-align: justify; text-indent: 2em; }
+.essay-box p:last-of-type { margin-bottom: 0; }
+.essay-box .refs-title {
+  margin: 2.2em 0 0.8em;
+  text-indent: 0;
+  text-align: left;
+  color: var(--light);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+.essay-box .ref {
+  text-indent: -2em;
+  padding-left: 2em;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.essay-box .ref a { color: var(--neon); }
+
+/* ----- Page transition: simple fade ----- */
+#fade {
+  position: fixed; inset: 0; z-index: 10000;
+  background: #0a45f0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+#fade.on { opacity: 1; pointer-events: all; }
+
+/* ----- Credit line ----- */
+footer { position: relative; z-index: 1; margin-top: 20px; }
+.credit {
+  padding: 22px 20px;
+  text-align: center;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+}
+html[data-page="home"] footer {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  margin: 0;
+  pointer-events: none;
+}
+html[data-page="home"] .credit { padding: 14px 20px; }
+
+/* ----- Loading screen: just the video, then a fade out ----- */
+#loader {
+  position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+  background: #0a3ff0;
+  transition: opacity 0.6s ease;
+}
+#loader.hide { opacity: 0; pointer-events: none; }
+#loader-video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+/* ----- Mobile ----- */
+@media (max-width: 800px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 4vh; padding: 4vh 24px; }
+  #home .hero { padding-bottom: 9vh; }
+  .hero h1 { font-size: clamp(1.8rem, min(9.5vw, 8vh), 4rem); }
+  .hero h1.long { font-size: clamp(1.3rem, min(6.8vw, 5.5vh), 3rem); }
+  .subtitle { font-size: 1.1rem; }
+  .menu { align-items: flex-start; }
+  .menu a { font-size: clamp(1.8rem, min(10vw, 6.6vh), 3.4rem); padding-left: 46px; }
+  .credit { font-size: 0.75rem; letter-spacing: 0.5px; }
+  section { padding: 50px 20px; }
+  .essay-box { padding: 26px 22px; }
+  .essay-box p { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-overlay { display: none; }
+}
+</style>
+</head>
+
+<body data-page="home">
+
+<audio id="bgm" loop preload="auto">
+  <source src="1-16-Color-Your-Night.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ================= SITE BACKGROUND ================= -->
+<video class="bg-overlay" data-for="home" muted loop playsinline preload="auto">
+  <source src="mainpage.mp4" type="video/mp4">
+</video>
+<video class="bg-overlay" data-for="about" muted loop playsinline preload="metadata">
+  <source src="about_us.mp4" type="video/mp4">
+</video>
+<video class="bg-overlay" data-for="moral" muted loop playsinline preload="metadata">
+  <source src="moral_value.mp4" type="video/mp4">
+</video>
+<video class="bg-overlay" data-for="essay" muted loop playsinline preload="metadata">
+  <source src="argumentative_essay.mp4" type="video/mp4">
+</video>
+
+<div class="bg-veil"></div>
+
+<!-- ================= LOADING SCREEN ================= -->
+<div id="loader">
+  <video id="loader-video" src="loading.mp4" autoplay muted loop playsinline preload="auto"></video>
+</div>
+
+<!-- page transition fade -->
+<div id="fade"></div>
+
+<!-- ================= HOME PAGE ================= -->
+<main id="home" class="page active">
+  <div class="hero">
+    <div>
+      <p class="tag">/ / GRADE 9 ST. JOHN THE BELOVED</p>
+      <h1><span>INFLATION IS</span><span>INEVITABLE</span></h1>
+      <p class="subtitle">Inflation is a growing burden that makes everyday necessities increasingly difficult to afford.</p>
+    </div>
+  </div>
+</main>
+
+<!-- ================= ABOUT US PAGE ================= -->
+<main id="about" class="page">
+  <div class="hero">
+    <div>
+      <p class="tag">// ST. JOHN THE BELOVED</p>
+      <h1><span>ABOUT US</span><span>GROUP 3</span></h1>
+      <p class="subtitle">From Grade 9- St. John the Beloved: A Synergestic Performance Task for the Second term. The following subjects includes: CLVE, English, Araling-Panlipunan, and TLE.</p>
+    </div>
+  </div>
+  <section>
+    <h2>GROUP 3</h2>
+    <div class="panel">
+	  <p>Malaza, Wyne Breechel G.</p>
+	  <p>Galanida, Franclint Xavier E.</p>
+      <p>Bobon, Jerian Peter P.</p>
+      <p>Jasmin, Ysabella Krisitne</p>
+      <p>Julain Jelza S.</p>
+      <p>Turtosa, Jastin Gabriel S.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ================= MORAL VALUE PAGE ================= -->
+<main id="moral" class="page">
+  <div class="hero">
+    <div>
+      <p class="tag">// MORAL VALUE</p>
+      <h1><span>MORAL</span><span>VALUE</span></h1>
+      <p class="subtitle">The values we learned from studying inflation.</p>
+    </div>
+  </div>
+  <section>
+    <h2>WHAT WE LEARNED</h2>
+    <div class="panel">
+      <p>Inflation teaches us the importance of being responsible and wise with our money. We should learn to prioritize our needs over our wants, especially when prices continue to rise. It also reminds us to be patient and understanding toward families who struggle financially. We must practice compassion by helping those who are affected by increasing prices whenever we can. The government and citizens should work together to promote fairness and support those in need. Ultimately, inflation reminds us to value what we have and use our resources wisely.
+</p>
+    </div>
+  </section>
+</main>
+
+<!-- ================= ARGUMENTATIVE ESSAY PAGE ================= -->
+<main id="essay" class="page">
+  <div class="hero">
+    <div>
+      <p class="tag">// ARGUMENTATIVE ESSAY</p>
+      <h1 class="long"><span>THE HEAVY BURDEN OF MANY FILIPINO FAMILIES:</span><span>INFLATION IS INEVITABLE</span></h1>
+    </div>
+  </div>
+  <section>
+    <div class="panel essay-box">
+      <p>Imagine walking into the grocery store ₱1,000 bill on one hand and a list of items on the other, expecting to buy necessities for your household, maybe a treat along the way; only to discover that your money cannot cover everything on your list. You got rid of the treats, snack, chocolate, it's still over the limit, You got rid of the vegetables—It's still not enough. This situation reflects one of the many growing financial difficulties experienced by many Filipino families as the price of only the basic supplies continue to increase. Inflation refers to the rate at which the prices of commodities, goods, and services continue to rise over a specific time period. It affects everyday expenses including food, transportation, electricity and other household rations. As a result, many families must adjust their budget to keep up the living costs; Spending most of their earnings on food, whose price usually increases faster than those of other commodities except oil. What was once considered an ordinary fill of rations can become a financial obstacle.</p>
+
+      <p>Understanding inflation is an important concern of every Filipino: A serious economic concern affecting the stability and lives of many Filipino households. Rising prices are influenced by several factors. Their effects are especially difficult for families with difficult income; According to the Philippines Statistic Authority (PSA, 2026), the country's inflation rate reached 7.8% in October 2026, increasing from 7.2% in September. These statistics and data shows that the rising cost of value remains an important issue that requires attention—Additionally as based on Reyes (1996), it can rise as a result of the oversupply of money or when the national bank prints money beyond demand. Disturbance on the prices of basic rations, such as rice, can also affect the general prices of goods. Therefore, the government must strengthen its economic policies, support local food production, and improve consumer protection to help Filipino households manage the increasing cost of basic necessities.</p>
+
+      <p>One major effect of inflation is the increasing cost of basic necessities; particularly food and household supplies. Filipino families spend a significant portion of their income on food, making grocery prices a serious concern. The PSA (2026), reported that food inflation reached 6.4% in October of 2026, while rice prices increased by 20.7% compared with October 2025. These figures demonstrate how increasing commodity prices can place an additional pressure on household budgets. Families may need to reduce other expenses or change their usual purchasing habits to afford essential goods. Because of that fact, controlling the factors that contribute to rising food prices should be an important government priority.</p>
+
+      <p>We commute almost everyday, whether it'll be going to school, off to work, or running some errands. Inflation also affects transportation and household making everyday living more expensive. When transportation costs increase, commuters, and workers must spend more money for their rightful destinations. According to the PSA (2026), the transportation index increased by 20.1% in October 2026 compared with the same month in the previous year; Housing, water, electricity, gas, and other household expenses also recorded a 9.3% annual increase. This increase shows that inflation does not only affect grocery shopping but also other essential parts of daily life—Consequently, families with limited income may find it increasingly difficult to balance their monthly expenses.</p>
+
+      <p>A tree may have branches yet all are connected to one root; The government. They have an important responsibility to reduce the burden of inflation on Filipino consumers;Their duty reflects on the people. One possible solution is to strengthen local agricultural production so that the country can improve its food supply and reduce its vulnerability to supply shortage. Additionally, the government should also improve transportation systems, monitor unreasonable price increases, and provide appropriate assistance to low-income households. Furthermore, policies that support workers’ incomes can help families manage their increasing expenses—These measures cannot immediately eliminate inflation but they can help reduce its effects on ordinary consumers; Effective economic policies should prioritize both market stability and the financial well-being of the population.</p>
+
+      <p>Admittedly some may argue that inflation is a natural part of economic activity and that rising prices can result in higher production, transportation, and distribution costs. They also believe that strict price control may discourage businesses from supplying certain products if selling them becomes more unprofitable. While this argument has some validity because inflation is influenced. However, this does not mean that the overall financial burden has disappeared; especially when the other essential expenses continue to increase. Instead of relying only on strict price controls, the government should use balanced policies that address supply problems, protect consumers, and support affected households.</p>
+
+      <p>In conclusion, Inflation remains a significant obstacle for Filipino households because it affects their ability to afford basic necessities and maintain financial stability. Increasing food prices, transportation expenses, and household bills make it more difficult for families to manage their limited income. The struggles of many Filipino families to adapt to the rapid increase of prices should remind us that in every line on a statistic are people trying to provide for themselves and for their loved ones. Although inflation is influenced by different economic factors, its effects should not be ignored or treated as an unavoidable burden for ordinary consumers—The government must strengthen agricultural support, improve economic policies, and provide appropriate assistance to families experiencing financial difficulties. More importantly, we must recognize that compassion, fairness, and social responsibility should remain as the core in every economic situation, because no family nor human should have to struggle for their most basic needs in life. After all, a stronger economy should mean a better quality of life for the people. Maybe, Someday, ₱1,000 could afford a handful in your grocery list.</p>
+
+      <p class="refs-title">References</p>
+
+      <p class="ref">Inflation in the Philippines is often driven by factors beyond the direct control of the Bangko Sentral ng Pilipinas - Office of the vice president for academic affairs. (2026, February 6). Office of the Vice President for Academic Affairs. <a href="https://ovpaa.up.edu.ph/research/inflation-in-the-philippines-is-often-driven-by-factors-beyond-the-direct-control-of-the-bangko-sentral-ng-pilipinas/" target="_blank" rel="noopener">https://ovpaa.up.edu.ph/research/inflation-in-the-philippines-is-often-driven-by-factors-beyond-the-direct-control-of-the-bangko-sentral-ng-pilipinas/</a></p>
+
+      <p class="ref">Xero. (2026, August 31). Inflation. Xero PH. <a href="https://www.xero.com/ph/glossary/inflation/" target="_blank" rel="noopener">https://www.xero.com/ph/glossary/inflation/</a></p>
+
+      <p class="ref">MSU-IIT Webteam. (2018). Understanding inflation. Msuiit.Edu.Ph. <a href="https://www.msuiit.edu.ph/news/news-detail.php?id=1075" target="_blank" rel="noopener">https://www.msuiit.edu.ph/news/news-detail.php?id=1075</a></p>
+
+      <p class="ref">Inflation. (n.d.). Serp-P.Pids.Gov.Ph. Retrieved November 10, 2026, from <a href="https://serp-p.pids.gov.ph/feature/public/index-view?feauredtype_id=1&amp;slug=inflation" target="_blank" rel="noopener">https://serp-p.pids.gov.ph/feature/public/index-view?feauredtype_id=1&amp;slug=inflation</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="credit">Made by GROUP 3 &nbsp;|&nbsp; Subjects: ENGLISH/ClVE/TLE/AP &nbsp;|&nbsp; Design inspired by Persona 3 Reload</p>
+</footer>
+
+<script>
+const $ = s => document.querySelectorAll(s);
+const loader = document.getElementById('loader');
+const fade = document.getElementById('fade');
+
+/* ---- Menu for every page ----
+   Each page hides its own option; Resume (back to home) shows on every page except home. */
+const OPTIONS = [['about', 'About Us'], ['moral', 'Moral Value'], ['essay', 'Argumentative Essay']];
+$('.page').forEach(pg => {
+  const hero = pg.querySelector('.hero');
+  const links = OPTIONS.filter(o => o[0] !== pg.id);
+  if (pg.id !== 'home') links.push(['home', 'Resume']);
+  hero.insertAdjacentHTML('beforeend',
+    `<nav class="menu">${links.map(l =>
+      `<a href="#${l[0]}" data-page="${l[0]}">${l[1]}</a>`
+    ).join('')}</nav>`);
+});
+
+/* ---- Background overlay videos: show (and play) only the current page's video ---- */
+const overlays = [...document.querySelectorAll('.bg-overlay')];
+function setOverlay(id) {
+  overlays.forEach(v => {
+    const on = v.dataset.for === id;
+    v.classList.toggle('on', on);
+    if (on) v.play().catch(() => {});
+    else setTimeout(() => { if (!v.classList.contains('on')) v.pause(); }, 600);
+  });
+}
+
+/* ---- Switching pages: simple fade out, swap, fade in ---- */
+let busy = false;
+function go(id) {
+  fade.classList.add('on');
+  setTimeout(() => {
+    $('.page').forEach(p => p.classList.toggle('active', p.id === id));
+    document.body.dataset.page = id;
+    document.documentElement.dataset.page = id;
+    setOverlay(id);
+    window.scrollTo(0, 0);
+    fade.classList.remove('on');
+    setTimeout(() => { busy = false; }, 300);
+  }, 300);
+}
+$('.menu a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    go(a.dataset.page);
+  });
+});
+
+/* ---- Loading screen: video plays for a few seconds, then fades out ---- */
+document.body.classList.add('is-loading');
+setTimeout(() => {
+  loader.classList.add('hide');
+  document.body.classList.remove('is-loading');
+  setTimeout(() => loader.remove(), 700);
+}, 3000);
+
+/* ---- Intro sound: plays at the very start of the loading screen ---- */
+const intro = new Audio('game.wav');
+intro.volume = 0.9;
+intro.preload = 'auto';
+let introDone = false;
+const INTRO_EVENTS = ['pointerdown', 'keydown', 'touchstart'];
+
+function tryIntro() {
+  if (introDone) return;
+  if (!document.getElementById('loader')) {
+    INTRO_EVENTS.forEach(e => document.removeEventListener(e, tryIntro));
+    return;
+  }
+  intro.play().then(() => {
+    introDone = true;
+    INTRO_EVENTS.forEach(e => document.removeEventListener(e, tryIntro));
+  }).catch(() => {});
+}
+tryIntro();
+INTRO_EVENTS.forEach(e => document.addEventListener(e, tryIntro));
+
+/* ---- Start ---- */
+setOverlay('home');
+
+/* ---- Background music (autoplay, with fallback) ---- */
+const bgm = document.getElementById('bgm');
+bgm.volume = 0.4;
+const EVENTS = ['click', 'keydown', 'touchstart'];
+function startMusic() {
+  bgm.play().then(() => {
+    EVENTS.forEach(e => document.removeEventListener(e, startMusic));
+  }).catch(() => {});
+}
+startMusic();
+EVENTS.forEach(e => document.addEventListener(e, startMusic));
+
+/* ---- Sound effects ---- */
+function playSound(src, volume = 0.6) {
+  const s = new Audio(src);
+  s.volume = volume;
+  s.play().catch(() => {});
+}
+
+document.addEventListener('mouseover', e => {
+  const a = e.target.closest('.menu a');
+  if (a && !a.contains(e.relatedTarget)) playSound('hover.wav', 1.0);
+});
+
+document.addEventListener('click', e => {
+  if (e.target.closest('.menu a')) playSound('launch.wav', 1.0);
+});
+</script>
+
+</body>
+</html>
